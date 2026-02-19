@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حجز موعد | OMAR MLW</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {box-sizing:border-box;}
+body{
+    margin:0;
+    font-family:'Cairo', sans-serif;
+    background: linear-gradient(135deg,#eef2f7,#dfe9f3);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding-top:30px;
+    min-height:100vh;
+}
+
+.card{
+    background:#ffffff;
+    width:95%;
+    max-width:480px;
+    padding:25px 30px;
+    border-radius:20px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.1);
+}
+
+.logo{
+    text-align:center;
+    font-weight:800;
+    font-size:24px;
+    background: linear-gradient(90deg,#0f2027,#2c5364);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+    text-align:center;
+    font-size:14px;
+    color:#777;
+    margin-bottom:10px;
+}
+
+.clock{
+    text-align:center;
+    font-size:18px;
+    font-weight:700;
+    margin-bottom:10px;
+    color:#0f2027;
+}
+
+.countdown{
+    text-align:center;
+    font-size:14px;
+    margin-bottom:15px;
+    color:#ff4c4c;
+    font-weight:700;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-bottom:14px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    background:#25D366;
+    color:white;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:disabled{
+    background:#999;
+    cursor:not-allowed;
+}
+
+.success{
+    text-align:center;
+    color:green;
+    font-weight:700;
+    margin-top:10px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:15px;
+    font-size:12px;
+    color:#aaa;
+}
+
+.bookingInfo{
+    font-size:12px;
+    color:#555;
+    margin-top:10px;
+}
+
+/* استجابة للشاشات الصغيرة */
+@media(max-width:480px){
+    .card{padding:20px;}
+    .logo{font-size:22px;}
+    .clock{font-size:16px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="logo">OMAR MLW Booking</div>
+<div class="subtitle">طلب موعد خدمة أو استشارة</div>
+
+<div class="clock" id="clock">--:--:--</div>
+<div class="countdown" id="countdown">اختر موعد لمعرفة الوقت المتبقي</div>
+
+<input type="text" id="name" placeholder="الاسم الكامل" required>
+<input type="tel" id="clientPhone" placeholder="رقم هاتفك" required>
+
+<select id="service">
+<option value="استشارة تقنية">استشارة تقنية</option>
+<option value="إصلاح حاسوب">إصلاح حاسوب</option>
+<option value="خدمة">خدمة</option>
+</select>
+
+<input type="date" id="date" required>
+<input type="time" id="time" required>
+
+<button id="bookingBtn" onclick="sendWhatsApp()">حجز الموعد عبر واتساب</button>
+
+<div class="success" id="successMsg"></div>
+<div class="bookingInfo" id="bookingTime"></div>
+
+<div class="footer">By OMAR MLW</div>
+
+</div>
+
+<script>
+// تحديث الساعة الرقمية كل ثانية
+function updateClock(){
+    var now = new Date();
+    var h = String(now.getHours()).padStart(2,'0');
+    var m = String(now.getMinutes()).padStart(2,'0');
+    var s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById("clock").innerText = h + ":" + m + ":" + s;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// تحديث عداد الوقت المتبقي
+function updateCountdown(){
+    var date = document.getElementById("date").value;
+    var time = document.getElementById("time").value;
+    var countdownEl = document.getElementById("countdown");
+
+    if(date && time){
+        var target = new Date(date + "T" + time + ":00");
+        var now = new Date();
+        var diff = target - now;
+
+        if(diff<=0){
+            countdownEl.innerText = "الوقت المحدد قد مضى!";
+            return;
+        }
+
+        var hours = Math.floor(diff/1000/60/60);
+        var minutes = Math.floor((diff/1000/60)%60);
+        var seconds = Math.floor((diff/1000)%60);
+
+        countdownEl.innerText = "الوقت المتبقي على الموعد: "+hours+"س "+minutes+"د "+seconds+"ث";
+    } else {
+        countdownEl.innerText = "اختر موعد لمعرفة الوقت المتبقي";
+    }
+}
+
+setInterval(updateCountdown,1000);
+
+// وظيفة إرسال الحجز عبر واتساب
+function sendWhatsApp(){
+    var button = document.getElementById("bookingBtn");
+    var successMsg = document.getElementById("successMsg");
+    var bookingTime = document.getElementById("bookingTime");
+    var countdownEl = document.getElementById("countdown");
+
+    var name = document.getElementById("name").value.trim();
+    var clientPhone = document.getElementById("clientPhone").value.trim();
+    var service = document.getElementById("service").value;
+    var date = document.getElementById("date").value;
+    var time = document.getElementById("time").value;
+
+    if(name==="" || clientPhone==="" || date==="" || time===""){
+        alert("يرجى ملء جميع الحقول");
+        return;
+    }
+
+    // الحد الأدنى: الحجز لا يمكن لنفس اليوم
+    var today = new Date();
+    today.setHours(0,0,0,0);
+    var selectedDate = new Date(date);
+    if(selectedDate.getTime() === today.getTime()){
+        alert("لا يمكن حجز موعد لنفس اليوم. اختر الغد أو بعده");
+        return;
+    }
+
+    // منع يوم الأحد
+    if(selectedDate.getDay() === 0){
+        alert("لا يمكن الحجز يوم الأحد");
+        return;
+    }
+
+    // ساعات العمل
+    if(time < "09:00" || time > "18:00"){
+        alert("أوقات العمل من 09:00 إلى 18:00 فقط");
+        return;
+    }
+
+    // منع التكرار من نفس الجهاز
+    var bookingKey = clientPhone + date + time;
+    if(localStorage.getItem("lastBooking") === bookingKey){
+        alert("لقد قمت بطلب هذا الموعد مسبقًا");
+        return;
+    }
+
+    localStorage.setItem("lastBooking", bookingKey);
+
+    // وقت طلب الحجز
+    var now = new Date();
+    var nowStr = now.toLocaleString();
+    bookingTime.innerText = "وقت طلب الحجز: " + nowStr;
+
+    button.disabled = true;
+    button.innerText = "جاري التحويل...";
+
+    var phone = "213799582172"; // ضع رقمك هنا
+
+    var message = "طلب موعد جديد:%0A"
+                + "الاسم: " + name + "%0A"
+                + "هاتف الزبون: " + clientPhone + "%0A"
+                + "الخدمة: " + service + "%0A"
+                + "التاريخ: " + date + "%0A"
+                + "الوقت: " + time + "%0A"
+                + "وقت طلب الحجز: " + nowStr;
+
+    var url = "https://wa.me/" + phone + "?text=" + message;
+
+    successMsg.innerText = "تم استلام طلبك ✔ جاري تحويلك إلى واتساب";
+
+    countdownEl.innerText = "الوقت المتبقي على الموعد سيظهر بعد التحويل";
+
+    setTimeout(function(){
+        window.open(url, "_blank");
+    }, 800);
+}
+</script>
+
+</body>
+</html>
