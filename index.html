@@ -1,270 +1,396 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حجز موعد | OMAR MLW</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>اطلب خدمتك</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #25D366;
+      --green-dark: #128C7E;
+      --gold: #C9A84C;
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --text: #f0ece4;
+      --text-muted: #888;
+      --border: rgba(201,168,76,0.15);
+    }
 
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-<style>
-* {box-sizing:border-box;}
-body{
-    margin:0;
-    font-family:'Cairo', sans-serif;
-    background: linear-gradient(135deg,#eef2f7,#dfe9f3);
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-    padding-top:30px;
-    min-height:100vh;
-}
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-.card{
-    background:#ffffff;
-    width:95%;
-    max-width:480px;
-    padding:25px 30px;
-    border-radius:20px;
-    box-shadow:0 15px 40px rgba(0,0,0,0.1);
-}
+    /* background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-.logo{
-    text-align:center;
-    font-weight:800;
-    font-size:24px;
-    background: linear-gradient(90deg,#0f2027,#2c5364);
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
-}
+    /* glow blob */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(37,211,102,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
 
-.subtitle{
-    text-align:center;
-    font-size:14px;
-    color:#777;
-    margin-bottom:10px;
-}
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
 
-.clock{
-    text-align:center;
-    font-size:18px;
-    font-weight:700;
-    margin-bottom:10px;
-    color:#0f2027;
-}
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeDown 0.7s ease both;
+    }
 
-.countdown{
-    text-align:center;
-    font-size:14px;
-    margin-bottom:15px;
-    color:#ff4c4c;
-    font-weight:700;
-}
+    .logo-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(201,168,76,0.2);
+    }
 
-input, select{
-    width:100%;
-    padding:12px;
-    margin-bottom:14px;
-    border-radius:10px;
-    border:1px solid #ddd;
-    font-size:14px;
-}
+    .logo-ring svg {
+      width: 38px;
+      height: 38px;
+      fill: var(--gold);
+    }
 
-button{
-    width:100%;
-    padding:14px;
-    background:#25D366;
-    color:white;
-    border:none;
-    border-radius:12px;
-    font-size:16px;
-    font-weight:700;
-    cursor:pointer;
-    transition:0.3s;
-}
+    .logo-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(201,168,76,0.3);
+      animation: spin 12s linear infinite;
+    }
 
-button:disabled{
-    background:#999;
-    cursor:not-allowed;
-}
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #f0ece4 30%, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
 
-.success{
-    text-align:center;
-    color:green;
-    font-weight:700;
-    margin-top:10px;
-}
+    .subtitle {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 300;
+    }
 
-.footer{
-    text-align:center;
-    margin-top:15px;
-    font-size:12px;
-    color:#aaa;
-}
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      animation: fadeUp 0.7s 0.2s ease both;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
 
-.bookingInfo{
-    font-size:12px;
-    color:#555;
-    margin-top:10px;
-}
+    .form-group {
+      margin-bottom: 20px;
+    }
 
-/* استجابة للشاشات الصغيرة */
-@media(max-width:480px){
-    .card{padding:20px;}
-    .logo{font-size:22px;}
-    .clock{font-size:16px;}
-}
-</style>
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      direction: rtl;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+    }
+
+    select option {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* WhatsApp Button */
+    .btn-whatsapp {
+      width: 100%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      box-shadow: 0 8px 30px rgba(37,211,102,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-whatsapp::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(37,211,102,0.35);
+      filter: brightness(1.05);
+    }
+
+    .btn-whatsapp:hover::before { opacity: 1; }
+
+    .btn-whatsapp:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 15px rgba(37,211,102,0.2);
+    }
+
+    .btn-whatsapp svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    /* Footer note */
+    .footer-note {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      animation: fadeUp 0.7s 0.4s ease both;
+      line-height: 1.6;
+    }
+
+    .footer-note span {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+      .card { padding: 24px 20px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
 </head>
-
 <body>
+  <div class="container">
 
-<div class="card">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-ring">
+        <!-- Scissors icon -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 9C7.65685 9 9 7.65685 9 6C9 4.34315 7.65685 3 6 3C4.34315 3 3 4.34315 3 6C3 7.65685 4.34315 9 6 9Z"/>
+          <path d="M6 21C7.65685 21 9 19.6569 9 18C9 16.3431 7.65685 15 6 15C4.34315 15 3 16.3431 3 18C3 19.6569 4.34315 21 6 21Z"/>
+          <path d="M20 4L8.12 14.12M14.47 14.48L20 20M8.12 9.88L12 12"/>
+        </svg>
+      </div>
+      <h1>اطلب خدمتك الآن</h1>
+      <p class="subtitle">أرسل طلبك وسنتواصل معك عبر واتساب خلال دقائق</p>
+    </div>
 
-<div class="logo">OMAR MLW Booking</div>
-<div class="subtitle">طلب موعد خدمة أو استشارة</div>
+    <!-- Form Card -->
+    <div class="card">
+      <div class="row">
+        <div class="form-group">
+          <label>الاسم الكامل</label>
+          <input type="text" id="name" placeholder="محمد أحمد" />
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="phone" placeholder="05xxxxxxxx" />
+        </div>
+      </div>
 
-<div class="clock" id="clock">--:--:--</div>
-<div class="countdown" id="countdown">اختر موعد لمعرفة الوقت المتبقي</div>
+      <div class="form-group">
+        <label>الخدمة المطلوبة</label>
+        <select id="service">
+          <option value="" disabled selected>اختر الخدمة</option>
+          <option>إستشارة</option>
+          <option>خدمة رقمية</option>
+          <option>منتج رقمي</option>
+          <option>خدمات إعلام آلي</option>
+          <option>صيانة حاسوب</option>
+          <option>خدمات أخرى</option>
+        </select>
+      </div>
 
-<input type="text" id="name" placeholder="الاسم الكامل" required>
-<input type="tel" id="clientPhone" placeholder="رقم هاتفك" required>
 
-<select id="service">
-<option value="استشارة تقنية">استشارة تقنية</option>
-<option value="إصلاح حاسوب">إصلاح حاسوب</option>
-<option value="خدمة">خدمة</option>
-</select>
 
-<input type="date" id="date" required>
-<input type="time" id="time" required>
+      <div class="form-group">
+        <label>ملاحظات إضافية (اختياري)</label>
+        <textarea id="notes" placeholder="أي تفاصيل أو طلبات خاصة..."></textarea>
+      </div>
 
-<button id="bookingBtn" onclick="sendWhatsApp()">حجز الموعد عبر واتساب</button>
+      <div class="divider">أرسل طلبك الآن</div>
 
-<div class="success" id="successMsg"></div>
-<div class="bookingInfo" id="bookingTime"></div>
+      <button class="btn-whatsapp" onclick="sendToWhatsApp()">
+        <!-- WhatsApp icon -->
+        <svg viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.668 4.61 1.83 6.51L4 29l7.697-1.817A12.92 12.92 0 0016 28c6.627 0 12-5.373 12-12S22.627 3 16 3zm0 2c5.523 0 10 4.477 10 10s-4.477 10-10 10a9.96 9.96 0 01-5.058-1.371l-.36-.214-4.572 1.079 1.107-4.462-.236-.375A9.957 9.957 0 016 15c0-5.523 4.477-10 10-10zm-3.22 5.5c-.22 0-.576.082-.877.407-.3.325-1.146 1.12-1.146 2.73s1.173 3.165 1.337 3.383c.163.218 2.267 3.618 5.575 4.929 2.765 1.09 3.328.874 3.927.82.6-.055 1.935-.79 2.208-1.554.273-.763.273-1.416.19-1.553-.081-.136-.3-.218-.628-.38-.328-.163-1.935-.955-2.235-1.063-.3-.109-.518-.163-.736.163-.219.326-.845 1.063-1.036 1.281-.19.218-.382.245-.71.082-.328-.164-1.385-.51-2.637-1.627-.975-.87-1.633-1.944-1.824-2.27-.19-.327-.02-.503.144-.666.147-.146.328-.381.49-.572.165-.19.22-.326.33-.544.11-.218.055-.408-.027-.572-.082-.163-.73-1.78-1.01-2.434-.268-.632-.544-.542-.736-.55l-.628-.01z"/>
+        </svg>
+        اطلب الخدمة عبر واتساب
+      </button>
+    </div>
 
-<div class="footer">By OMAR MLW</div>
+    <p class="footer-note">
+      سيتم إرسال طلبك مباشرةً إلى واتساب<br/>
+      وسنرد عليك في أقرب وقت ممكن ✨
+    </p>
+    <p style="text-align:center; margin-top: 20px; color: rgba(201,168,76,0.5); font-size: 0.78rem; font-family: 'Tajawal', sans-serif; letter-spacing: 1px;">BY OMAR MLW &copy; 2026</p>
 
-</div>
+  </div>
 
-<script>
-// تحديث الساعة الرقمية كل ثانية
-function updateClock(){
-    var now = new Date();
-    var h = String(now.getHours()).padStart(2,'0');
-    var m = String(now.getMinutes()).padStart(2,'0');
-    var s = String(now.getSeconds()).padStart(2,'0');
-    document.getElementById("clock").innerText = h + ":" + m + ":" + s;
-}
-setInterval(updateClock,1000);
-updateClock();
+  <script>
+    // ===== غيّر هذا الرقم برقم واتساب الخاص بك =====
+    const WHATSAPP_NUMBER = "213799582172";
 
-// تحديث عداد الوقت المتبقي
-function updateCountdown(){
-    var date = document.getElementById("date").value;
-    var time = document.getElementById("time").value;
-    var countdownEl = document.getElementById("countdown");
+    function sendToWhatsApp() {
+      const name    = document.getElementById('name').value.trim();
+      const phone   = document.getElementById('phone').value.trim();
+      const service = document.getElementById('service').value;
+      const notes   = document.getElementById('notes').value.trim();
 
-    if(date && time){
-        var target = new Date(date + "T" + time + ":00");
-        var now = new Date();
-        var diff = target - now;
-
-        if(diff<=0){
-            countdownEl.innerText = "الوقت المحدد قد مضى!";
-            return;
-        }
-
-        var hours = Math.floor(diff/1000/60/60);
-        var minutes = Math.floor((diff/1000/60)%60);
-        var seconds = Math.floor((diff/1000)%60);
-
-        countdownEl.innerText = "الوقت المتبقي على الموعد: "+hours+"س "+minutes+"د "+seconds+"ث";
-    } else {
-        countdownEl.innerText = "اختر موعد لمعرفة الوقت المتبقي";
-    }
-}
-
-setInterval(updateCountdown,1000);
-
-// وظيفة إرسال الحجز عبر واتساب
-function sendWhatsApp(){
-    var button = document.getElementById("bookingBtn");
-    var successMsg = document.getElementById("successMsg");
-    var bookingTime = document.getElementById("bookingTime");
-    var countdownEl = document.getElementById("countdown");
-
-    var name = document.getElementById("name").value.trim();
-    var clientPhone = document.getElementById("clientPhone").value.trim();
-    var service = document.getElementById("service").value;
-    var date = document.getElementById("date").value;
-    var time = document.getElementById("time").value;
-
-    if(name==="" || clientPhone==="" || date==="" || time===""){
-        alert("يرجى ملء جميع الحقول");
+      if (!name || !phone || !service) {
+        alert('يرجى تعبئة الاسم ورقم الهاتف والخدمة على الأقل.');
         return;
+      }
+
+
+      // وقت وتاريخ إرسال الحجز تلقائياً
+      const now = new Date();
+      const bookingTime = formatTime(now);
+      const bookingDate = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+
+      const msg = `* *طلب خدمة جديد*\n\n` +
+                  `* *الاسم:* ${name}\n` +
+                  `* *الهاتف:* ${phone}\n` +
+                  `* *الخدمة:* ${service}\n` +
+                  (notes ? `📝 *ملاحظات:* ${notes}\n` : '') +
+                  `\n* *تم إرسال الطلب في:* ${bookingTime} - ${bookingDate}` +
+                  `\n\n_شكراً لاختياركم خدماتنا_ *`;
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
     }
 
-    // الحد الأدنى: الحجز لا يمكن لنفس اليوم
-    var today = new Date();
-    today.setHours(0,0,0,0);
-    var selectedDate = new Date(date);
-    if(selectedDate.getTime() === today.getTime()){
-        alert("لا يمكن حجز موعد لنفس اليوم. اختر الغد أو بعده");
-        return;
+
+    function formatTime(d) {
+      const h = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'مساءً' : 'صباحاً';
+      const h12 = h % 12 || 12;
+      return `${h12}:${min} ${ampm}`;
     }
 
-    // منع يوم الأحد
-    if(selectedDate.getDay() === 0){
-        alert("لا يمكن الحجز يوم الأحد");
-        return;
-    }
-
-    // ساعات العمل
-    if(time < "09:00" || time > "18:00"){
-        alert("أوقات العمل من 09:00 إلى 18:00 فقط");
-        return;
-    }
-
-    // منع التكرار من نفس الجهاز
-    var bookingKey = clientPhone + date + time;
-    if(localStorage.getItem("lastBooking") === bookingKey){
-        alert("لقد قمت بطلب هذا الموعد مسبقًا");
-        return;
-    }
-
-    localStorage.setItem("lastBooking", bookingKey);
-
-    // وقت طلب الحجز
-    var now = new Date();
-    var nowStr = now.toLocaleString();
-    bookingTime.innerText = "وقت طلب الحجز: " + nowStr;
-
-    button.disabled = true;
-    button.innerText = "جاري التحويل...";
-
-    var phone = "213799582172"; // ضع رقمك هنا
-
-    var message = "طلب موعد جديد:%0A"
-                + "الاسم: " + name + "%0A"
-                + "هاتف الزبون: " + clientPhone + "%0A"
-                + "الخدمة: " + service + "%0A"
-                + "التاريخ: " + date + "%0A"
-                + "الوقت: " + time + "%0A"
-                + "وقت طلب الحجز: " + nowStr;
-
-    var url = "https://wa.me/" + phone + "?text=" + message;
-
-    successMsg.innerText = "تم استلام طلبك ✔ جاري تحويلك إلى واتساب";
-
-    countdownEl.innerText = "الوقت المتبقي على الموعد سيظهر بعد التحويل";
-
-    setTimeout(function(){
-        window.open(url, "_blank");
-    }, 800);
-}
-</script>
-
+  </script>
 </body>
 </html>
